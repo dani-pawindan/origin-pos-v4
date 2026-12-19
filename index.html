@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b5121b"><title>ORIGIN POS Retail v0.4</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="brand"><span class="logo">O</span><div><b>ORIGIN <i>POS</i></b><small>RETAIL EDITION</small></div></div>
+ <div class="topright"><span id="connection" class="pill"><i></i> Perangkat lokal</span><button id="historyBtn" class="outline">Riwayat</button></div>
+</header>
+<div class="shell">
+ <aside class="sidebar">
+  <button class="nav active" data-page="kasir">▣ <span>Kasir</span></button>
+  <button class="nav" data-page="barang">▦ <span>Data Barang</span></button>
+  <button class="nav" data-page="stok">⇅ <span>Stok Masuk</span></button>
+  <button class="nav" data-page="laporan">▥ <span>Laporan</span></button>
+  <div class="side-note">PROTOTIPE LOKAL<br><small>Data tersimpan di browser perangkat ini.</small></div>
+ </aside>
+ <main>
+  <section id="page-kasir" class="page">
+   <div class="heading"><div><p class="eyebrow">TRANSAKSI TOKO</p><h1>Kasir</h1><p class="muted">Scan barcode, cari barang, lalu tambahkan ke keranjang.</p></div><div class="today" id="today"></div></div>
+   <div class="scanbox">
+    <div class="scan-title"><b>Tambah barang</b><span class="hint">Scanner USB/Bluetooth: arahkan fokus ke kolom kode lalu scan</span></div>
+    <div class="scanrow"><input id="barcodeInput" placeholder="Scan atau ketik barcode / kode barang" autocomplete="off"><button id="addBarcode">Tambah</button><button id="cameraBtn" class="camera">Kamera</button></div>
+    <div id="cameraArea" hidden><video id="video" playsinline></video><button id="stopCamera" class="outline">Tutup kamera</button><small id="cameraMessage"></small></div>
+   </div>
+   <div class="searchrow"><input id="productSearch" placeholder="Cari nama barang..." autocomplete="off"><span>⌕</span></div>
+   <div class="contentgrid">
+    <div><div class="sectionhead"><h2>Daftar barang</h2><span id="productCount" class="muted"></span></div><div id="productGrid" class="productgrid"></div></div>
+    <aside class="cartpanel">
+     <div class="sectionhead"><div><p class="eyebrow">CHECKOUT</p><h2>Keranjang</h2></div><button id="clearCart" class="link">Kosongkan</button></div>
+     <div id="cart" class="cart empty">Belum ada barang dipilih.</div>
+     <div class="totals"><div><span>Total</span><strong id="cartTotal">Rp0</strong></div><button id="payBtn" disabled>Bayar sekarang →</button></div>
+    </aside>
+   </div>
+  </section>
+
+  <section id="page-barang" class="page" hidden>
+   <div class="heading"><div><p class="eyebrow">INVENTARIS</p><h1>Data Barang</h1><p class="muted">Kelola barcode, modal, harga jual, dan stok.</p></div><button id="newProductBtn" class="primary">+ Tambah barang</button></div>
+   <div class="toolbar"><input id="inventorySearch" placeholder="Cari nama atau barcode..."><span id="inventoryCount" class="muted"></span></div>
+   <div class="tablewrap"><table><thead><tr><th>Barang</th><th>Barcode</th><th>Modal</th><th>Jual</th><th>Stok</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+   <div class="formbox" id="productFormBox" hidden>
+    <h2 id="formTitle">Tambah barang</h2><div class="formgrid">
+     <label>Nama barang<input id="pName" placeholder="Contoh: Air mineral 600 ml"></label>
+     <label>Barcode / kode<input id="pBarcode" placeholder="Scan atau ketik kode"></label>
+     <label>Harga modal (Rp)<input id="pCost" type="number" min="0" inputmode="numeric"></label>
+     <label>Harga jual (Rp)<input id="pPrice" type="number" min="0" inputmode="numeric"></label>
+     <label>Stok awal<input id="pStock" type="number" min="0" inputmode="numeric" value="0"></label>
+     <label>Kategori<input id="pCategory" placeholder="Contoh: Minuman"></label>
+    </div><div class="formactions"><button id="saveProduct" class="primary">Simpan barang</button><button id="cancelProduct" class="outline">Batal</button></div>
+   </div>
+  </section>
+
+  <section id="page-stok" class="page" hidden>
+   <div class="heading"><div><p class="eyebrow">PERSEDIAAN</p><h1>Stok Masuk</h1><p class="muted">Catat pembelian barang dari supplier.</p></div></div>
+   <div class="formbox stockform"><label>Pilih barang<select id="stockProduct"></select></label><label>Jumlah masuk<input id="stockQty" type="number" min="1" value="1"></label><label>Harga modal per unit (Rp)<input id="stockCost" type="number" min="0"></label><button id="saveStock" class="primary">Simpan stok masuk</button></div>
+   <div class="sectionhead"><h2>Riwayat stok masuk</h2></div><div id="stockHistory" class="history"></div>
+  </section>
+
+  <section id="page-laporan" class="page" hidden>
+   <div class="heading"><div><p class="eyebrow">RINGKASAN USAHA</p><h1>Laporan</h1><p class="muted">Ringkasan transaksi yang tersimpan di perangkat ini.</p></div></div>
+   <div class="stats"><div class="stat"><span>Omzet</span><b id="salesStat">Rp0</b></div><div class="stat"><span>Estimasi laba kotor</span><b id="profitStat">Rp0</b></div><div class="stat"><span>Transaksi</span><b id="countStat">0</b></div><div class="stat"><span>Jenis barang</span><b id="skuStat">0</b></div></div>
+   <div class="sectionhead"><h2>Transaksi terbaru</h2></div><div id="reportHistory" class="history"></div>
+  </section>
+ </main>
+</div>
+
+<dialog id="paymentDialog"><form method="dialog" id="paymentForm"><div class="dialoghead"><h2>Pembayaran</h2><button class="x" value="cancel">×</button></div><p class="bigtotal" id="payTotal">Rp0</p><label>Metode pembayaran<select id="payMethod"><option>Tunai</option><option>QRIS (catat manual)</option><option>Transfer (catat manual)</option></select></label><label>Uang diterima<input id="cash" type="number" min="0" inputmode="numeric" placeholder="Nominal diterima"></label><div class="change"><span>Kembalian</span><b id="change">Rp0</b></div><button id="confirmPay" class="primary full">Simpan transaksi</button></form></dialog>
+<dialog id="historyDialog"><div class="dialoghead"><h2>Riwayat transaksi</h2><button id="closeHistory" class="x">×</button></div><div id="allHistory" class="history"></div></dialog>
+<dialog id="receiptDialog"><div id="receipt"></div><div class="receipt-actions"><button id="printReceipt" class="primary full">Cetak struk</button><button id="closeReceipt" class="outline full">Selesai</button></div></dialog>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
