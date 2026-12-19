@@ -31,3 +31,12 @@ Laba kotor prototipe = (harga jual saat transaksi - harga modal tersimpan pada p
 - Hasil cetak bergantung pada dukungan printer dan layanan cetak yang tersedia di perangkat.
 - **Belum ada koneksi Bluetooth ESC/POS langsung dari halaman GitHub Pages.** Jika RPP02N tidak muncul pada dialog cetak Android, dibutuhkan aplikasi Android pembungkus/bridge khusus untuk koneksi Bluetooth.
 - Tetap prototipe lokal: data tersimpan di browser/perangkat ini; belum ada cloud sync, login, backup otomatis, atau integrasi pembayaran.
+
+
+## v0.5 — Pengaturan identitas toko
+- Menu Pengaturan Toko untuk nama, alamat, nomor HP/WhatsApp, dan pesan penutup struk.
+- Informasi toko disimpan di localStorage browser/perangkat yang digunakan.
+- Informasi identitas ditampilkan pada struk transaksi dan pratinjau struk.
+- Pratinjau dapat menggunakan contoh struk jika belum ada transaksi.
+
+Catatan: data tetap lokal di browser. Belum ada sinkronisasi cloud atau backup otomatis. Fitur cetak menggunakan dialog cetak browser; koneksi Bluetooth ESC/POS langsung ke RPP02N belum tersedia pada versi ini.
