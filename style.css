@@ -3,22 +3,15 @@
 @media(max-width:950px){.contentgrid{grid-template-columns:1fr}.cartpanel{min-height:300px}.productgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.top{padding:0 13px;height:62px}.brand b{font-size:16px}.topright{gap:8px}.pill{font-size:9px}.shell{display:block}.sidebar{position:sticky;top:0;z-index:5;flex-direction:row;padding:6px;gap:4px;border-bottom:1px solid var(--line);border-right:0;overflow:auto}.nav{flex:1;text-align:center;padding:9px 5px;font-size:16px;white-space:nowrap}.nav span{font-size:10px;margin-left:3px}.side-note{display:none}.page{padding:19px 12px}.heading h1{font-size:25px}.heading .muted{max-width:260px;line-height:1.5}.scan-title{display:block}.hint{display:block;margin-top:5px}.scanrow{flex-wrap:wrap}.scanrow input{flex-basis:100%}.scanrow button{height:39px;flex:1}.productgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.product{padding:10px}.stats{grid-template-columns:repeat(2,1fr)}.stat b{font-size:18px}.formgrid{grid-template-columns:1fr}.today{display:none}}
 
-/* ORIGIN POS v0.4 receipt printing: browser print dialog, paper width 58mm */
-.receipt-actions{display:flex;gap:8px;margin-top:14px}
-@media print{
- @page{size:58mm auto;margin:3mm}
- body{background:#fff!important;color:#000!important;font-family:Arial,sans-serif!important}
- body *{visibility:hidden!important}
- #receiptDialog,#receiptDialog #receipt,#receiptDialog #receipt *{visibility:visible!important}
- #receiptDialog{position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:52mm!important;max-width:52mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
- #receiptDialog::backdrop{display:none!important}
- #receiptDialog .receipt-actions{display:none!important}
- #receipt{font-size:10px!important;line-height:1.35!important}
- #receipt h2{font-size:16px!important;margin:0 0 4px!important}
- #receipt p{margin:5px 0!important;overflow-wrap:anywhere}
- #receipt h3{font-size:13px!important}
-}
-
+/* v0.6 receipt preview */
+#receipt .ticket{font:12px/1.4 Arial,sans-serif;color:#111;max-width:100%;overflow-wrap:anywhere}
+#receipt .ticket header{text-align:center}
+#receipt .ticket h2{font-size:20px;margin:0 0 6px}
+#receipt .ticket hr{border:0;border-top:1px dashed #888;margin:10px 0}
+#receipt .ticket-item{margin:8px 0}
+#receipt .ticket-line,#receipt .ticket-total{display:flex;justify-content:space-between;gap:8px}
+#receipt .ticket-total{font-size:17px;margin:10px 0}
+#receipt .ticket footer{text-align:center;margin-top:14px}
 /* v0.5 store settings */
 .formgrid .wide{grid-column:1/-1}
 .formgrid textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;font:12px inherit;resize:vertical}
