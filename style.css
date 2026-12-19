@@ -18,3 +18,9 @@
  #receipt p{margin:5px 0!important;overflow-wrap:anywhere}
  #receipt h3{font-size:13px!important}
 }
+
+/* v0.5 store settings */
+.formgrid .wide{grid-column:1/-1}
+.formgrid textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;font:12px inherit;resize:vertical}
+.settingsbox{max-width:760px}
+@media(max-width:650px){.formgrid .wide{grid-column:auto}}
