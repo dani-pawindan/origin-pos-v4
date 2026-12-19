@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#b5121b"><title>ORIGIN POS Retail v0.4</title>
+<meta name="theme-color" content="#b5121b"><title>ORIGIN POS Retail v0.5</title>
 <link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,6 +16,7 @@
   <button class="nav" data-page="barang">▦ <span>Data Barang</span></button>
   <button class="nav" data-page="stok">⇅ <span>Stok Masuk</span></button>
   <button class="nav" data-page="laporan">▥ <span>Laporan</span></button>
+  <button class="nav" data-page="pengaturan">⚙ <span>Pengaturan</span></button>
   <div class="side-note">PROTOTIPE LOKAL<br><small>Data tersimpan di browser perangkat ini.</small></div>
  </aside>
  <main>
@@ -57,6 +58,21 @@
    <div class="heading"><div><p class="eyebrow">PERSEDIAAN</p><h1>Stok Masuk</h1><p class="muted">Catat pembelian barang dari supplier.</p></div></div>
    <div class="formbox stockform"><label>Pilih barang<select id="stockProduct"></select></label><label>Jumlah masuk<input id="stockQty" type="number" min="1" value="1"></label><label>Harga modal per unit (Rp)<input id="stockCost" type="number" min="0"></label><button id="saveStock" class="primary">Simpan stok masuk</button></div>
    <div class="sectionhead"><h2>Riwayat stok masuk</h2></div><div id="stockHistory" class="history"></div>
+  </section>
+
+  <section id="page-pengaturan" class="page" hidden>
+   <div class="heading"><div><p class="eyebrow">IDENTITAS USAHA</p><h1>Pengaturan Toko</h1><p class="muted">Informasi ini akan ditampilkan pada setiap struk penjualan.</p></div></div>
+   <div class="formbox settingsbox">
+    <h2>Informasi toko</h2>
+    <div class="formgrid">
+     <label>Nama toko<input id="storeName" maxlength="60" placeholder="Contoh: Warung Berkah"></label>
+     <label>Nomor HP / WhatsApp<input id="storePhone" maxlength="25" inputmode="tel" placeholder="Contoh: 081234567890"></label>
+     <label class="wide">Alamat toko<textarea id="storeAddress" maxlength="180" rows="3" placeholder="Alamat lengkap toko"></textarea></label>
+     <label class="wide">Pesan bawah struk<input id="storeFooter" maxlength="100" placeholder="Terima kasih sudah berbelanja"></label>
+    </div>
+    <div class="formactions"><button id="saveStore" class="primary">Simpan pengaturan</button><button id="previewStore" class="outline">Pratinjau struk</button></div>
+    <p class="muted">Pengaturan disimpan di browser HP ini. Jika membuka ORIGIN POS di perangkat atau browser lain, isi kembali pengaturan toko.</p>
+   </div>
   </section>
 
   <section id="page-laporan" class="page" hidden>
