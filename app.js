@@ -36,13 +36,153 @@ let activeReceipt=null;
 function receiptHTML(tx){return `<div class="ticket"><header><h2>${esc(store.name||"ORIGIN POS")}</h2>${store.address?`<div>${esc(store.address).replace(/\n/g,"<br>")}</div>`:""}${store.phone?`<div>HP/WA: ${esc(store.phone)}</div>`:""}<strong>STRUK PENJUALAN</strong><div>${new Date(tx.date).toLocaleString("id-ID")}</div><div>${esc(tx.id)}</div></header><hr>${tx.items.map(x=>`<section class="ticket-item"><div>${esc(x.name)}</div><div class="ticket-line"><span>${x.qty} × ${money(x.price)}</span><b>${money(x.qty*x.price)}</b></div></section>`).join("")}<hr><div class="ticket-total"><b>Total</b><b>${money(tx.total)}</b></div><p>${esc(tx.method)}</p>${tx.method==="Tunai"?`<p>Bayar: ${money(tx.cash)}<br>Kembali: ${money(tx.change)}</p>`:""}<footer>${esc(store.footer||"Terima kasih sudah berbelanja")}</footer></div>`;}
 function showReceipt(tx){activeReceipt=tx;$("receipt").innerHTML=receiptHTML(tx);$("receiptDialog").showModal();}
 function readStoreForm(){return {name:$("storeName").value.trim()||"ORIGIN POS",address:$("storeAddress").value.trim(),phone:$("storePhone").value.trim(),footer:$("storeFooter").value.trim()||"Terima kasih sudah berbelanja"};}
-function loadStoreForm(){ $("storeName").value=store.name||"";$("storeAddress").value=store.address||"";$("storePhone").value=store.phone||"";$("storeFooter").value=store.footer||""; }
-$("saveStore").onclick=()=>{store=readStoreForm();save();loadStoreForm();toast("Pengaturan toko tersimpan di perangkat ini.");};
-$("previewStore").onclick=()=>{store=readStoreForm();save();let sample=transactions[0]||{id:"CONTOH-STRUK",date:new Date().toISOString(),items:[{name:"Contoh barang",qty:1,price:5000}],total:5000,method:"Tunai",cash:5000,change:0};activeReceipt=null;$("receipt").innerHTML=receiptHTML(sample);$("receiptDialog").showModal();};
-$("closeReceipt").onclick=()=>$("receiptDialog").close();
-$("printReceipt").onclick=()=>{let tx=activeReceipt;if(!tx){toast("Pilih transaksi untuk mencetak struk.");return;}const width="58mm",height=Math.max(95,75+tx.items.length*13+(store.address?12:0));const w=window.open("","_blank","width=420,height=700");if(!w){toast("Izinkan pop-up untuk mencetak struk.");return;}w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Struk ${esc(tx.id)}</title><style>@page{size:${width} ${height}mm;margin:2mm}*{box-sizing:border-box}html,body{margin:0;padding:0;width:54mm;font:10px/1.35 Arial,sans-serif;color:#000}.ticket{width:54mm;overflow-wrap:anywhere}header{text-align:center}h2{font-size:16px;margin:0 0 4px}header strong{display:block;margin-top:5px}hr{border:0;border-top:1px dashed #555;margin:7px 0}.ticket-item{margin:6px 0}.ticket-line,.ticket-total{display:flex;justify-content:space-between;gap:4px}.ticket-total{font-size:13px;margin:8px 0}p{margin:5px 0}footer{text-align:center;margin-top:12px}.no-print{display:none}@media screen{body{padding:8px;background:#eee}.ticket{background:#fff;padding:4px}}</style></head><body>${receiptHTML(tx)}<script>window.onload=()=>{setTimeout(()=>{window.focus();window.print()},350)};<\/script></body></html>`);w.document.close();};
-function renderInventory(){let q=$("inventorySearch").value.toLowerCase();let list=products.filter(p=>p.name.toLowerCase().includes(q)||p.barcode.includes(q));$("inventoryCount").textContent=list.length+" barang";$("inventoryRows").innerHTML=list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.category||"Umum")}</small></td><td>${esc(p.barcode)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td class="${p.stock<=5?"low":""}">${p.stock}</td><td><button class="link" data-edit="${p.id}">Edit</button></td></tr>`).join("");}
-$("inventorySearch").oninput=renderInventory;
+function loadStoreForm(){ $("storeName").value=store.name||"";$("storeAddress").value=store.address||"";$("storePhone").value=store.phone||"";$("storeFooter").value=store.footer||""; 
+                          
+function printerTextBytes(text) {
+  // Printer thermal standar tidak mendukung semua karakter Unicode.
+  const normalized = String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7E\n]/g, "?");
+
+  return Array.from(new TextEncoder().encode(normalized));
+}
+
+function printerBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function buildPrinterData(tx) {
+  const bytes = [];
+  const add = (...values) => bytes.push(...values);
+  const text = value => bytes.push(...printerTextBytes(value));
+
+  add(0x1B, 0x40); // Initialize
+  add(0x1B, 0x61, 0x01); // Center
+  add(0x1B, 0x45, 0x01);
+  text(store.name + "\n");
+  add(0x1B, 0x45, 0x00);
+
+  if (store.address) text(store.address + "\n");
+  if (store.phone) text("HP/WA: " + store.phone + "\n");
+
+  text("STRUK PENJUALAN\n");
+  text(new Date(tx.date).toLocaleString("id-ID") + "\n");
+  text(tx.id + "\n");
+
+  add(0x1B, 0x61, 0x00);
+  text("--------------------------------\n");
+
+  tx.items.forEach(item => {
+    text(item.name + "\n");
+    text(item.qty + " x " + money(item.price) + "\n");
+    text(money(item.qty * item.price) + "\n");
+  });
+
+  text("--------------------------------\n");
+  add(0x1B, 0x45, 0x01);
+  text("TOTAL: " + money(tx.total) + "\n");
+  add(0x1B, 0x45, 0x00);
+
+  text("Pembayaran: " + tx.method + "\n");
+
+  if (tx.method === "Tunai") {
+    text("Bayar: " + money(tx.cash) + "\n");
+    text("Kembali: " + money(tx.change) + "\n");
+  }
+
+  add(0x1B, 0x61, 0x01);
+  text("\n" + store.footer + "\n\n\n");
+
+  add(0x1D, 0x56, 0x01); // Potong kertas jika didukung
+  return printerBase64(bytes);
+}
+
+function waitPrinterEvent(timeout = 15000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      window.removeEventListener("origin-printer", handler);
+      reject(new Error("Waktu koneksi printer habis."));
+    }, timeout);
+
+    function handler(event) {
+      const detail = event.detail || {};
+
+      if (detail.event === "connected") {
+        clearTimeout(timer);
+        window.removeEventListener("origin-printer", handler);
+        resolve(detail.message);
+      }
+
+      if (detail.event === "error" || detail.event === "permission") {
+        clearTimeout(timer);
+        window.removeEventListener("origin-printer", handler);
+        reject(new Error(detail.message || "Koneksi printer gagal."));
+      }
+    }
+
+    window.addEventListener("origin-printer", handler);
+  });
+}
+
+$("printReceipt").onclick = async () => {
+  const tx = activeReceipt;
+
+  if (!tx) {
+    toast("Pilih transaksi untuk mencetak struk.");
+    return;
+  }
+
+  const bridge = window.OriginPrinter;
+
+  if (!bridge) {
+    toast("Printer Bridge Android belum tersedia.");
+    return;
+  }
+
+  try {
+    const printers = JSON.parse(bridge.listPairedPrinters());
+
+    if (!printers.length) {
+      toast("Pasangkan printer Bluetooth terlebih dahulu.");
+      return;
+    }
+
+    let selected = printers[0];
+
+    if (printers.length > 1) {
+      const choices = printers.map(
+        (p, i) => `${i + 1}. ${p.name} (${p.address})`
+      ).join("\n");
+
+      const answer = prompt(
+        "Pilih printer:\n" + choices + "\nMasukkan nomor:"
+      );
+
+      const index = Number(answer) - 1;
+
+      if (!Number.isInteger(index) || !printers[index]) return;
+      selected = printers[index];
+    }
+
+    if (bridge.status() !== "connected") {
+      const connected = waitPrinterEvent();
+      bridge.connect(selected.address);
+      await connected;
+    }
+
+    bridge.printBase64(buildPrinterData(tx));
+    toast("Perintah cetak dikirim ke printer.");
+
+  } catch (error) {
+    toast(error.message || "Gagal mencetak struk.");
+  }
+};
+
 function openForm(p){editId=p?.id??null;$("formTitle").textContent=p?"Edit barang":"Tambah barang";$("pName").value=p?.name||"";$("pBarcode").value=p?.barcode||"";$("pCost").value=p?.cost??"";$("pPrice").value=p?.price??"";$("pStock").value=p?.stock??0;$("pCategory").value=p?.category||"";$("productFormBox").hidden=false;$("productFormBox").scrollIntoView({behavior:"smooth"});}
 $("newProductBtn").onclick=()=>openForm();$("inventoryRows").onclick=e=>{let b=e.target.closest("[data-edit]");if(b)openForm(products.find(p=>p.id===Number(b.dataset.edit)));};
 $("cancelProduct").onclick=()=>{$("productFormBox").hidden=true;editId=null;};
